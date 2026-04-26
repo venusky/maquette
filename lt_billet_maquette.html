@@ -1,0 +1,755 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>LTBillet — Maquette</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:'Plus Jakarta Sans',sans-serif;background:#0f0f1a;min-height:100vh;}
+
+:root{
+  --p:#7B2FBE;--pd:#5B1F9A;--pl:#9B4FDE;
+  --pbg:#F3EAFF;--pm:#CEADF4;
+  --gold:#FFD166;
+  --black:#18181C;--white:#fff;
+  --g1:#F8F8FA;--g2:#EFEFEF;--g4:#BBBBC0;
+}
+
+/* ── Layout ── */
+.app{display:flex;flex-direction:column;align-items:center;padding:1.5rem 1rem 2.5rem;}
+
+/* ── Header ── */
+.header{width:100%;max-width:760px;display:flex;align-items:center;justify-content:space-between;margin-bottom:1.25rem;padding:0 4px;}
+.header-logo{display:flex;align-items:center;gap:10px;}
+.header-logo svg{flex-shrink:0;}
+.header-title{font-size:15px;font-weight:700;color:#fff;letter-spacing:-.3px;}
+.header-sub{font-size:11px;color:rgba(255,255,255,.4);margin-top:1px;}
+.screen-counter{font-size:12px;color:rgba(255,255,255,.4);font-family:monospace;letter-spacing:.04em;}
+
+/* ── Dot nav ── */
+.dotnav{display:flex;gap:4px;margin-bottom:1.25rem;flex-wrap:wrap;justify-content:center;max-width:400px;}
+.d{width:7px;height:7px;border-radius:50%;background:rgba(255,255,255,.12);cursor:pointer;transition:all .3s;flex-shrink:0;}
+.d.on{background:#7B2FBE;width:22px;border-radius:4px;}
+.d:hover{background:rgba(255,255,255,.3);}
+
+/* ── Section labels ── */
+.section-label{font-size:10px;font-weight:700;color:rgba(255,255,255,.25);text-transform:uppercase;letter-spacing:.1em;margin-bottom:.5rem;text-align:center;}
+
+/* ── Phone ── */
+.phone{width:316px;height:648px;background:#fff;border-radius:44px;border:8px solid #252538;overflow:hidden;position:relative;box-shadow:0 32px 80px rgba(0,0,0,.5);}
+
+/* ── Screens ── */
+.screen{position:absolute;inset:0;display:flex;flex-direction:column;opacity:0;pointer-events:none;transform:translateX(28px);transition:opacity .38s cubic-bezier(.4,0,.2,1),transform .38s cubic-bezier(.4,0,.2,1);}
+.screen.active{opacity:1;pointer-events:all;transform:translateX(0);}
+.screen.out{opacity:0;transform:translateX(-28px);}
+
+/* ── Status bar ── */
+.sb{height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 20px;flex-shrink:0;}
+.st{font-size:13px;font-weight:600;}
+
+/* ── Shared phone components ── */
+.ph-btn{width:100%;padding:14px;border-radius:16px;font-size:15px;font-weight:600;border:none;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;}
+.ph-primary{background:#7B2FBE;color:#fff;}
+.ph-secondary{background:#F3EAFF;color:#5B1F9A;}
+.ph-ghost{background:transparent;color:#7B2FBE;font-size:14px;}
+.ph-input{width:100%;padding:13px 14px;border-radius:14px;border:1.5px solid #efefef;font-size:14px;color:#18181C;background:#f8f8fa;outline:none;font-family:'Plus Jakarta Sans',sans-serif;}
+.ph-input:focus{border-color:#7B2FBE;background:#fff;}
+.lbl{font-size:12px;font-weight:600;color:#888;margin-bottom:5px;display:block;}
+.back-btn{width:32px;height:32px;border-radius:10px;background:#f5f5f5;display:flex;align-items:center;justify-content:center;cursor:pointer;flex-shrink:0;}
+
+/* ── Bottom nav ── */
+.bnav{background:#fff;border-top:1px solid #f0f0f0;display:flex;padding:8px 0 18px;flex-shrink:0;}
+.ni{flex:1;display:flex;flex-direction:column;align-items:center;gap:3px;cursor:pointer;}
+.ni span{font-size:10px;font-weight:600;color:#bbb;}
+.ni.on span{color:#7B2FBE;}
+
+/* ── Card & pill ── */
+.card{background:#fff;border-radius:18px;padding:14px;margin-bottom:10px;border:1px solid #f5f5f5;}
+.pill{display:inline-flex;padding:5px 14px;border-radius:20px;font-size:12px;font-weight:600;cursor:pointer;white-space:nowrap;}
+.body{flex:1;overflow-y:auto;background:#F8F8FA;}
+
+/* ── Animations ── */
+@keyframes fadeUp{from{opacity:0;transform:translateY(18px);}to{opacity:1;transform:translateY(0);}}
+@keyframes scaleIn{from{opacity:0;transform:scale(.84);}to{opacity:1;transform:scale(1);}}
+@keyframes blink{0%,100%{opacity:1;}50%{opacity:0;}}
+@keyframes pulse{0%,100%{opacity:1;}50%{opacity:.6;}}
+
+.a1{animation:fadeUp .45s .05s both;}
+.a2{animation:fadeUp .45s .12s both;}
+.a3{animation:fadeUp .45s .19s both;}
+.a4{animation:fadeUp .45s .26s both;}
+.a5{animation:fadeUp .45s .33s both;}
+.asc{animation:scaleIn .55s cubic-bezier(.34,1.56,.64,1) both;}
+
+/* ── Nav buttons ── */
+.nav-row{display:flex;gap:8px;margin-top:1.25rem;justify-content:center;}
+.nbtn{padding:9px 20px;border-radius:11px;font-size:13px;font-weight:600;border:none;cursor:pointer;background:rgba(255,255,255,.08);color:#fff;transition:background .2s;font-family:'Plus Jakarta Sans',sans-serif;}
+.nbtn:hover{background:rgba(255,255,255,.15);}
+.nbtn.p{background:#7B2FBE;}
+.nbtn.p:hover{background:#9B4FDE;}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- HEADER -->
+  <div class="header">
+    <div class="header-logo">
+      <svg width="32" height="32" viewBox="0 0 56 56" fill="none">
+        <rect width="56" height="56" rx="14" fill="#7B2FBE"/>
+        <rect x="8" y="14" width="40" height="28" rx="6" fill="rgba(255,255,255,0.15)"/>
+        <path d="M30 14 L30 42" stroke="rgba(255,255,255,0.35)" stroke-width="1.5" stroke-dasharray="2.5 2"/>
+        <circle cx="30" cy="14" r="3.5" fill="#7B2FBE"/>
+        <circle cx="30" cy="42" r="3.5" fill="#7B2FBE"/>
+        <text x="19" y="33" font-family="sans-serif" font-size="13" font-weight="800" fill="white" text-anchor="middle">LT</text>
+      </svg>
+      <div>
+        <div class="header-title">LTBillet — Maquette</div>
+        <div class="header-sub">iOS & Android</div>
+      </div>
+    </div>
+    <div class="screen-counter" id="scounter">01 / 13 — écrans</div>
+  </div>
+
+  <!-- DOT NAVIGATION -->
+  <div class="dotnav" id="dotnav">
+    <div class="d on" onclick="go(0)" title="Splash"></div>
+    <div class="d" onclick="go(1)" title="Onboarding 1"></div>
+    <div class="d" onclick="go(2)" title="Onboarding 2"></div>
+    <div class="d" onclick="go(3)" title="Onboarding 3"></div>
+    <div class="d" onclick="go(4)" title="Inscription"></div>
+    <div class="d" onclick="go(5)" title="Connexion"></div>
+    <div class="d" onclick="go(6)" title="Mot de passe oublié"></div>
+    <div class="d" onclick="go(7)" title="Vérification OTP"></div>
+    <div class="d" onclick="go(8)" title="Accueil"></div>
+    <div class="d" onclick="go(9)" title="Portefeuille"></div>
+    <div class="d" onclick="go(10)" title="Explorer"></div>
+    <div class="d" onclick="go(11)" title="Panier"></div>
+    <div class="d" onclick="go(12)" title="Compte"></div>
+  </div>
+
+  <!-- PHONE -->
+  <div class="phone">
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- S0 : SPLASH                             -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="screen active" id="s0" style="background:#7B2FBE;">
+      <div class="sb" style="background:transparent;">
+        <span class="st" style="color:rgba(255,255,255,.75);">9:41</span>
+        <svg width="52" height="12" fill="rgba(255,255,255,0.7)" viewBox="0 0 52 12">
+          <rect x="0" y="4" width="4" height="8" rx="1"/>
+          <rect x="6" y="2" width="4" height="10" rx="1"/>
+          <rect x="12" y="0" width="4" height="12" rx="1"/>
+          <rect x="21" y="1" width="14" height="10" rx="5" stroke="rgba(255,255,255,0.4)" stroke-width="1" fill="none"/>
+          <rect x="23" y="3" width="8" height="6" rx="3"/>
+          <rect x="37" y="3" width="8" height="6" rx="3"/>
+          <rect x="46" y="4" width="3" height="4" rx="1"/>
+        </svg>
+      </div>
+      <div style="flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:28px;">
+        <div class="asc" style="width:96px;height:96px;background:rgba(255,255,255,.15);border-radius:26px;display:flex;align-items:center;justify-content:center;margin-bottom:28px;">
+          <svg width="56" height="40" fill="none" viewBox="0 0 56 40">
+            <rect x="0" y="6" width="46" height="28" rx="7" fill="#fff" opacity=".92"/>
+            <path d="M34 6v28" stroke="rgba(123,47,190,.4)" stroke-width="1.5" stroke-dasharray="3 3"/>
+            <circle cx="34" cy="20" r="3.5" fill="#7B2FBE"/>
+            <text x="14" y="25" font-size="14" font-weight="800" fill="#7B2FBE" font-family="sans-serif" text-anchor="middle">LT</text>
+            <rect x="40" y="11" width="16" height="18" rx="5" fill="rgba(255,255,255,.25)"/>
+            <path d="M44 18v4M42 20h4" stroke="#fff" stroke-width="1.5" stroke-linecap="round"/>
+          </svg>
+        </div>
+        <div class="a1" style="font-size:30px;font-weight:800;color:#fff;letter-spacing:-.6px;">LTBillet</div>
+        <div class="a2" style="font-size:14px;color:rgba(255,255,255,.65);margin-top:8px;text-align:center;line-height:1.5;">Vos billets et bons d'achat<br>au meilleur prix CSE</div>
+        <div class="a3" style="width:100%;margin-top:52px;display:flex;flex-direction:column;gap:10px;">
+          <button class="ph-btn a4" style="background:#fff;color:#7B2FBE;" onclick="go(1)">Découvrir</button>
+          <button class="ph-btn a5" style="background:rgba(255,255,255,.15);color:#fff;" onclick="go(5)">J'ai déjà un compte</button>
+        </div>
+<!--        <div class="a5" style="margin-top:24px;font-size:11px;color:rgba(255,255,255,.3);">v3.0 · iOS & Android</div>-->
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- S1 : ONBOARDING 1                       -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="screen" id="s1" style="background:#fff;">
+      <div class="sb"><span class="st" style="color:#18181C;">9:41</span></div>
+      <div style="height:255px;background:#F3EAFF;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;position:relative;">
+        <div style="position:absolute;width:180px;height:180px;border-radius:50%;background:#CEADF4;opacity:.3;top:-30px;right:-30px;"></div>
+        <div style="position:absolute;width:120px;height:120px;border-radius:50%;background:#CEADF4;opacity:.2;bottom:-20px;left:-20px;"></div>
+        <svg class="asc" width="140" height="140" fill="none" viewBox="0 0 140 140">
+          <rect x="15" y="40" width="110" height="70" rx="14" fill="#7B2FBE"/>
+          <path d="M85 40v70" stroke="rgba(255,255,255,.3)" stroke-width="2" stroke-dasharray="4 4"/>
+          <circle cx="85" cy="75" r="8" fill="#fff" opacity=".9"/>
+          <text x="28" y="82" font-size="22" font-weight="800" fill="#fff" font-family="sans-serif">LT</text>
+          <rect x="95" y="50" width="22" height="50" rx="6" fill="rgba(255,255,255,.2)"/>
+          <circle cx="35" cy="25" r="12" fill="#CEADF4"/>
+          <circle cx="105" cy="115" r="8" fill="#9B4FDE"/>
+        </svg>
+      </div>
+      <div style="flex:1;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div class="a1" style="display:inline-flex;padding:4px 12px;background:#F3EAFF;color:#5B1F9A;border-radius:20px;font-size:11px;font-weight:700;margin-bottom:12px;">Billetterie</div>
+          <div class="a2" style="font-size:22px;font-weight:700;color:#18181C;line-height:1.2;margin-bottom:8px;letter-spacing:-.3px;">Des billets à prix<br>réduit pour vous</div>
+          <div class="a3" style="font-size:13px;color:#888;line-height:1.6;">Cinéma, parcs, concerts… des centaines d'offres exclusives au tarif CSE.</div>
+        </div>
+        <div class="a4">
+          <div style="display:flex;gap:5px;margin-bottom:16px;">
+            <div style="height:3px;flex:2;border-radius:2px;background:#7B2FBE;"></div>
+            <div style="height:3px;flex:1;border-radius:2px;background:#efefef;"></div>
+            <div style="height:3px;flex:1;border-radius:2px;background:#efefef;"></div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="ph-btn ph-secondary" style="flex:1;" onclick="go(0)">Retour</button>
+            <button class="ph-btn ph-primary" style="flex:2;" onclick="go(2)">Suivant</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- S2 : ONBOARDING 2                       -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="screen" id="s2" style="background:#fff;">
+      <div class="sb"><span class="st" style="color:#18181C;">9:41</span></div>
+      <div style="height:255px;background:#18181C;display:flex;align-items:center;justify-content:center;flex-shrink:0;overflow:hidden;position:relative;">
+        <div style="position:absolute;width:200px;height:200px;border-radius:50%;background:#7B2FBE;opacity:.15;top:-60px;left:-60px;"></div>
+        <svg class="asc" width="150" height="130" fill="none" viewBox="0 0 150 130">
+          <rect x="25" y="15" width="100" height="100" rx="16" fill="#2a2a3e"/>
+          <rect x="40" y="30" width="70" height="70" rx="8" fill="#fff"/>
+          <rect x="50" y="40" width="50" height="50" rx="4" fill="#18181C"/>
+          <rect x="55" y="45" width="40" height="40" rx="2" fill="#7B2FBE"/>
+          <rect x="60" y="50" width="30" height="30" rx="1" fill="#fff"/>
+          <rect x="65" y="55" width="20" height="20" rx="1" fill="#18181C"/>
+          <rect x="68" y="58" width="14" height="14" rx="1" fill="#7B2FBE"/>
+          <circle cx="115" cy="20" r="14" fill="#7B2FBE"/>
+          <path d="M109 20l4 4 7-7" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+        </svg>
+      </div>
+      <div style="flex:1;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div class="a1" style="display:inline-flex;padding:4px 12px;background:#18181C;color:#CEADF4;border-radius:20px;font-size:11px;font-weight:700;margin-bottom:12px;">QR Code</div>
+          <div class="a2" style="font-size:22px;font-weight:700;color:#18181C;line-height:1.2;margin-bottom:8px;letter-spacing:-.3px;">Votre billet toujours<br>dans votre poche</div>
+          <div class="a3" style="font-size:13px;color:#888;line-height:1.6;">Présentez le QR code à l'entrée. Fonctionne même hors connexion.</div>
+        </div>
+        <div class="a4">
+          <div style="display:flex;gap:5px;margin-bottom:16px;">
+            <div style="height:3px;flex:1;border-radius:2px;background:#efefef;"></div>
+            <div style="height:3px;flex:2;border-radius:2px;background:#7B2FBE;"></div>
+            <div style="height:3px;flex:1;border-radius:2px;background:#efefef;"></div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="ph-btn ph-secondary" style="flex:1;" onclick="go(1)">Retour</button>
+            <button class="ph-btn ph-primary" style="flex:2;" onclick="go(3)">Suivant</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- S3 : ONBOARDING 3                       -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="screen" id="s3" style="background:#fff;">
+      <div class="sb"><span class="st" style="color:#18181C;">9:41</span></div>
+      <div style="height:255px;background:#F3EAFF;display:flex;align-items:center;justify-content:center;flex-shrink:0;position:relative;overflow:hidden;">
+        <svg class="asc" width="150" height="130" fill="none" viewBox="0 0 150 130">
+          <circle cx="75" cy="60" r="44" fill="#CEADF4" opacity=".4"/>
+          <circle cx="75" cy="60" r="32" fill="#7B2FBE"/>
+          <path d="M63 60l8 8 16-16" stroke="#fff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="30" cy="30" r="12" fill="#9B4FDE" opacity=".6"/>
+          <circle cx="120" cy="90" r="9" fill="#5B1F9A" opacity=".5"/>
+          <rect x="50" y="100" width="50" height="6" rx="3" fill="#CEADF4"/>
+          <rect x="60" y="112" width="30" height="6" rx="3" fill="#CEADF4" opacity=".5"/>
+        </svg>
+      </div>
+      <div style="flex:1;padding:20px;display:flex;flex-direction:column;justify-content:space-between;">
+        <div>
+          <div class="a1" style="display:inline-flex;padding:4px 12px;background:#F3EAFF;color:#5B1F9A;border-radius:20px;font-size:11px;font-weight:700;margin-bottom:12px;">Sécurisé</div>
+          <div class="a2" style="font-size:22px;font-weight:700;color:#18181C;line-height:1.2;margin-bottom:8px;letter-spacing:-.3px;">Accès via lien<br>d'invitation</div>
+          <div class="a3" style="font-size:13px;color:#888;line-height:1.6;">Votre CSE vous envoie un lien unique. Seuls les employés peuvent s'inscrire.</div>
+        </div>
+        <div class="a4">
+          <div style="display:flex;gap:5px;margin-bottom:16px;">
+            <div style="height:3px;flex:1;border-radius:2px;background:#efefef;"></div>
+            <div style="height:3px;flex:1;border-radius:2px;background:#efefef;"></div>
+            <div style="height:3px;flex:2;border-radius:2px;background:#7B2FBE;"></div>
+          </div>
+          <div style="display:flex;gap:8px;">
+            <button class="ph-btn ph-secondary" style="flex:1;" onclick="go(2)">Retour</button>
+            <button class="ph-btn ph-primary" style="flex:2;" onclick="go(4)">Créer un compte</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- S4 : INSCRIPTION                        -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="screen" id="s4" style="background:#fff;">
+      <div class="sb"><span class="st" style="color:#18181C;">9:41</span></div>
+      <div style="padding:0 18px 16px;border-bottom:1px solid #f0f0f0;flex-shrink:0;">
+        <div class="back-btn" onclick="go(3)" style="margin-bottom:12px;">
+          <svg width="16" height="16" fill="none" stroke="#18181C" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        </div>
+        <div style="font-size:22px;font-weight:700;color:#18181C;letter-spacing:-.3px;">Créer un compte</div>
+        <div style="font-size:13px;color:#aaa;margin-top:3px;">Rejoignez votre espace CSE</div>
+      </div>
+      <div style="flex:1;padding:16px 18px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;">
+        <div class="a1" style="display:flex;gap:8px;">
+          <div style="flex:1;"><label class="lbl">Prénom</label><input class="ph-input" placeholder="Alice"/></div>
+          <div style="flex:1;"><label class="lbl">Nom</label><input class="ph-input" placeholder="Martin"/></div>
+        </div>
+        <div class="a2"><label class="lbl">Matricule employé</label><input class="ph-input" placeholder="EMP-2024-001"/></div>
+        <div class="a3"><label class="lbl">Email professionnel</label><input class="ph-input" type="email" placeholder="alicemartin@cse.fr"/></div>
+        <div class="a4">
+          <label class="lbl">Mot de passe</label>
+          <div style="position:relative;">
+            <input class="ph-input" type="password" placeholder="Min. 8 caractères" style="padding-right:44px;"/>
+            <div style="position:absolute;right:12px;top:50%;transform:translateY(-50%);">
+              <svg width="18" height="18" fill="none" stroke="#aaa" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0zM2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </div>
+          </div>
+        </div>
+        <div class="a5" style="display:flex;align-items:flex-start;gap:8px;padding:10px;background:#F3EAFF;border-radius:12px;">
+          <div style="width:18px;height:18px;border-radius:5px;background:#7B2FBE;display:flex;align-items:center;justify-content:center;flex-shrink:0;margin-top:1px;">
+            <svg width="10" height="10" fill="none" stroke="#fff" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="3" d="M5 13l4 4L19 7"/></svg>
+          </div>
+          <span style="font-size:12px;color:#5B1F9A;line-height:1.4;">J'accepte les <span style="text-decoration:underline;">conditions d'utilisation</span> et la <span style="text-decoration:underline;">politique de confidentialité</span></span>
+        </div>
+        <button class="ph-btn ph-primary a5" onclick="go(7)" style="margin-top:4px;">Créer mon compte</button>
+        <div style="text-align:center;font-size:13px;color:#aaa;">Déjà inscrit ? <span style="color:#7B2FBE;font-weight:600;cursor:pointer;" onclick="go(5)">Se connecter</span></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- S5 : CONNEXION                          -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="screen" id="s5" style="background:#fff;">
+      <div class="sb"><span class="st" style="color:#18181C;">9:41</span></div>
+      <div style="padding:0 18px 16px;border-bottom:1px solid #f0f0f0;flex-shrink:0;">
+        <div class="back-btn" onclick="go(0)" style="margin-bottom:12px;">
+          <svg width="16" height="16" fill="none" stroke="#18181C" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        </div>
+        <div style="font-size:22px;font-weight:700;color:#18181C;letter-spacing:-.3px;">Bienvenue</div>
+        <div style="font-size:13px;color:#aaa;margin-top:3px;">Connectez-vous à votre espace CSE</div>
+      </div>
+      <div style="flex:1;padding:20px 18px;display:flex;flex-direction:column;gap:14px;">
+        <div class="a1"><label class="lbl">Email</label><input class="ph-input" type="email" placeholder="alicemartin@cse.fr"/></div>
+        <div class="a2">
+          <label class="lbl">Mot de passe</label>
+          <div style="position:relative;">
+            <input class="ph-input" type="password" placeholder="••••••••" style="padding-right:44px;"/>
+            <div style="position:absolute;right:12px;top:50%;transform:translateY(-50%);">
+              <svg width="18" height="18" fill="none" stroke="#aaa" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 12a3 3 0 11-6 0 3 3 0 016 0zM2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"/></svg>
+            </div>
+          </div>
+          <div style="text-align:right;margin-top:6px;font-size:13px;color:#7B2FBE;cursor:pointer;" onclick="go(6)">Mot de passe oublié ?</div>
+        </div>
+        <button class="ph-btn ph-primary a3" onclick="go(7)">Se connecter</button>
+<!--        <div class="a4" style="display:flex;align-items:center;gap:10px;">-->
+<!--          <div style="flex:1;height:1px;background:#efefef;"></div>-->
+<!--          <span style="font-size:12px;color:#ccc;">ou</span>-->
+<!--          <div style="flex:1;height:1px;background:#efefef;"></div>-->
+<!--        </div>-->
+<!--        <button class="a4" style="width:100%;padding:13px;border-radius:14px;border:1.5px solid #efefef;background:#fff;display:flex;align-items:center;justify-content:center;gap:8px;font-size:14px;color:#18181C;cursor:pointer;font-family:'Plus Jakarta Sans',sans-serif;font-weight:500;">-->
+<!--          <svg width="18" height="18" viewBox="0 0 18 18"><path d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.875 2.684-6.615z" fill="#4285F4"/><path d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z" fill="#34A853"/><path d="M3.964 10.71c-.18-.54-.282-1.117-.282-1.71s.102-1.17.282-1.71V4.958H.957C.347 6.173 0 7.548 0 9s.348 2.827.957 4.042l3.007-2.332z" fill="#FBBC05"/><path d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z" fill="#EA4335"/></svg>-->
+<!--          Continuer avec Google-->
+<!--        </button>-->
+        <div class="a5" style="text-align:center;font-size:13px;color:#aaa;">Pas de compte ? <span style="color:#7B2FBE;font-weight:600;cursor:pointer;" onclick="go(4)">S'inscrire</span></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- S6 : MOT DE PASSE OUBLIÉ               -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="screen" id="s6" style="background:#fff;">
+      <div class="sb"><span class="st" style="color:#18181C;">9:41</span></div>
+      <div style="flex:1;padding:20px 18px;display:flex;flex-direction:column;">
+        <div class="back-btn" onclick="go(5)" style="margin-bottom:24px;">
+          <svg width="16" height="16" fill="none" stroke="#18181C" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+        </div>
+        <div class="asc" style="width:68px;height:68px;background:#F3EAFF;border-radius:20px;display:flex;align-items:center;justify-content:center;margin-bottom:22px;">
+          <svg width="34" height="34" fill="none" stroke="#7B2FBE" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg>
+        </div>
+        <div class="a1" style="font-size:22px;font-weight:700;color:#18181C;margin-bottom:8px;letter-spacing:-.3px;">Mot de passe oublié</div>
+        <div class="a2" style="font-size:13px;color:#888;margin-bottom:24px;line-height:1.6;">Entrez votre email, nous vous enverrons un lien de réinitialisation.</div>
+        <div class="a3"><label class="lbl">Email</label><input class="ph-input" type="email" placeholder="alicemartin@cse.fr"/></div>
+        <button class="ph-btn ph-primary a4" style="margin-top:16px;" onclick="go(7)">Envoyer le lien</button>
+        <button class="ph-btn ph-ghost a5" style="margin-top:8px;" onclick="go(5)">Retour à la connexion</button>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- S7 : VÉRIFICATION OTP                  -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="screen" id="s7" style="background:#fff;">
+      <div class="sb"><span class="st" style="color:#18181C;">9:41</span></div>
+      <div style="flex:1;padding:20px 18px;display:flex;flex-direction:column;align-items:center;">
+        <div style="width:100%;margin-bottom:20px;">
+          <div class="back-btn" onclick="go(5)">
+            <svg width="16" height="16" fill="none" stroke="#18181C" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7"/></svg>
+          </div>
+        </div>
+        <div class="asc" style="width:76px;height:76px;background:#F3EAFF;border-radius:22px;display:flex;align-items:center;justify-content:center;margin-bottom:22px;">
+          <svg width="38" height="38" fill="none" stroke="#7B2FBE" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M3 8l7.89 5.26a2 2 0 002.22 0L21 8M5 19h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg>
+        </div>
+        <div class="a1" style="font-size:20px;font-weight:700;color:#18181C;text-align:center;margin-bottom:6px;">Vérification email</div>
+        <div class="a2" style="font-size:13px;color:#aaa;text-align:center;margin-bottom:28px;">Code envoyé à<br><span style="color:#7B2FBE;font-weight:600;">alice@cse.fr</span></div>
+        <div class="a3" style="display:flex;gap:10px;margin-bottom:24px;">
+          <div style="width:46px;height:56px;border-radius:14px;border:2px solid #7B2FBE;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#18181C;">4</div>
+          <div style="width:46px;height:56px;border-radius:14px;border:2px solid #7B2FBE;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#18181C;">7</div>
+          <div style="width:46px;height:56px;border-radius:14px;border:2px solid #7B2FBE;display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:700;color:#18181C;position:relative;">
+            <span style="display:block;width:2px;height:28px;background:#7B2FBE;animation:blink 1s infinite;border-radius:1px;"></span>
+          </div>
+          <div style="width:46px;height:56px;border-radius:14px;border:1.5px solid #efefef;background:#f8f8fa;"></div>
+          <div style="width:46px;height:56px;border-radius:14px;border:1.5px solid #efefef;background:#f8f8fa;"></div>
+          <div style="width:46px;height:56px;border-radius:14px;border:1.5px solid #efefef;background:#f8f8fa;"></div>
+        </div>
+        <div style="width:100%;">
+          <button class="ph-btn ph-primary a4" onclick="go(8)">Vérifier</button>
+          <button class="ph-btn ph-ghost a5" style="margin-top:8px;">Renvoyer le code (57s)</button>
+        </div>
+        <div class="a5" style="margin-top:16px;padding:12px 14px;background:#F3EAFF;border-radius:14px;width:100%;">
+          <div style="font-size:12px;color:#5B1F9A;text-align:center;line-height:1.5;">Vérifiez vos spams · <strong>noreply@ltbillet.fr</strong></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- S8 : ACCUEIL                            -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="screen" id="s8" style="background:#F8F8FA;">
+      <div class="sb" style="background:#fff;">
+        <div>
+          <div style="font-size:16px;font-weight:700;color:#18181C;">Bonjour Alice</div>
+          <div style="font-size:11px;color:#aaa;">Vos offres CSE du jour</div>
+        </div>
+        <div style="display:flex;gap:6px;">
+          <div style="width:32px;height:32px;border-radius:10px;background:#f5f5f5;display:flex;align-items:center;justify-content:center;"><svg width="14" height="14" fill="none" stroke="#555" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg></div>
+          <div style="width:32px;height:32px;border-radius:10px;background:#f5f5f5;display:flex;align-items:center;justify-content:center;"><svg width="14" height="14" fill="none" stroke="#555" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"/></svg></div>
+        </div>
+      </div>
+      <div class="body" style="padding:12px 16px;">
+        <div style="display:flex;gap:7px;margin-bottom:14px;overflow-x:auto;padding-bottom:2px;">
+          <div class="pill a1" style="background:#7B2FBE;color:#fff;flex-shrink:0;">Billetterie</div>
+          <div class="pill a1" style="background:#fff;color:#555;border:1px solid #eee;flex-shrink:0;">Bons d'achat</div>
+          <div class="pill a1" style="background:#fff;color:#555;border:1px solid #eee;flex-shrink:0;">Voyages</div>
+          <div class="pill a1" style="background:#fff;color:#555;border:1px solid #eee;flex-shrink:0;">Restau</div>
+        </div>
+        <div class="a2" style="background:#7B2FBE;border-radius:20px;padding:18px;margin-bottom:14px;position:relative;overflow:hidden;">
+          <div style="position:absolute;top:-30px;right:-30px;width:110px;height:110px;border-radius:50%;background:rgba(255,255,255,.08);"></div>
+          <div style="font-size:11px;color:rgba(255,255,255,.6);margin-bottom:3px;">Offre exclusive CSE</div>
+          <div style="font-size:19px;font-weight:700;color:#fff;margin-bottom:2px;">Cinéma</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.7);margin-bottom:14px;">Valable partout en France</div>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div><span style="font-size:24px;font-weight:700;color:#fff;">7,50€</span><span style="font-size:12px;color:rgba(255,255,255,.5);text-decoration:line-through;margin-left:6px;">12,50€</span></div>
+            <div style="padding:8px 16px;background:rgba(255,255,255,.2);border-radius:12px;font-size:13px;color:#fff;font-weight:700;">-40%</div>
+          </div>
+        </div>
+        <div class="a3" style="font-size:13px;font-weight:700;color:#18181C;margin-bottom:10px;">Les nouveautés</div>
+        <div class="a3" style="display:flex;gap:8px;">
+          <div style="flex:1;background:#fff;border-radius:16px;padding:12px;border:1px solid #f0f0f0;">
+            <div style="width:36px;height:36px;border-radius:10px;background:#F3EAFF;display:flex;align-items:center;justify-content:center;margin-bottom:8px;"><svg width="18" height="18" fill="#7B2FBE" viewBox="0 0 24 24"><path d="M19.5 3.5L18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2 4.5 3.5 3 2v20l1.5-1.5L6 22l1.5-1.5L9 22l1.5-1.5L12 22l1.5-1.5L15 22l1.5-1.5L18 22l1.5-1.5L21 22V2l-1.5 1.5z"/></svg></div>
+            <div style="font-size:12px;font-weight:600;color:#18181C;">Pathé</div>
+            <div style="font-size:11px;color:#aaa;margin-top:2px;">Dès 8€</div>
+          </div>
+          <div style="flex:1;background:#fff;border-radius:16px;padding:12px;border:1px solid #f0f0f0;">
+            <div style="width:36px;height:36px;border-radius:10px;background:#E8F5E9;display:flex;align-items:center;justify-content:center;margin-bottom:8px;"><svg width="18" height="18" fill="#2e7d32" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></div>
+            <div style="font-size:12px;font-weight:600;color:#18181C;">Disneyland</div>
+            <div style="font-size:11px;color:#aaa;margin-top:2px;">-25%</div>
+          </div>
+          <div style="flex:1;background:#fff;border-radius:16px;padding:12px;border:1px solid #f0f0f0;">
+            <div style="width:36px;height:36px;border-radius:10px;background:#FFF3E0;display:flex;align-items:center;justify-content:center;margin-bottom:8px;"><svg width="18" height="18" fill="#e65100" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>
+            <div style="font-size:12px;font-weight:600;color:#18181C;">Cirque</div>
+            <div style="font-size:11px;color:#aaa;margin-top:2px;">-15%</div>
+          </div>
+        </div>
+      </div>
+      <div class="bnav">
+        <div class="ni on"><svg width="20" height="20" fill="#7B2FBE" viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg><span style="color:#7B2FBE;">Accueil</span></div>
+        <div class="ni" onclick="go(9)"><svg width="20" height="20" fill="none" stroke="#bbb" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 10h18M7 15h1m4 0h1m-7 4h12a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg><span>Wallet</span></div>
+        <div class="ni" onclick="go(10)"><div style="width:44px;height:44px;border-radius:14px;background:#7B2FBE;display:flex;align-items:center;justify-content:center;margin-top:-18px;border:3px solid #F8F8FA;"><svg width="19" height="19" fill="none" stroke="#fff" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg></div><span>Explorer</span></div>
+        <div class="ni" onclick="go(11)"><svg width="20" height="20" fill="none" stroke="#bbb" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg><span>Panier</span></div>
+        <div class="ni" onclick="go(12)"><svg width="20" height="20" fill="none" stroke="#bbb" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg><span>Compte</span></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- S9 : PORTEFEUILLE                       -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="screen" id="s9" style="background:#F8F8FA;">
+      <div class="sb" style="background:#fff;"><span class="st">Portefeuille</span></div>
+      <div class="body" style="padding:14px 16px;">
+        <div class="a1" style="background:#7B2FBE;border-radius:20px;padding:18px;margin-bottom:16px;position:relative;overflow:hidden;">
+          <div style="position:absolute;top:-30px;right:-30px;width:120px;height:120px;border-radius:50%;background:rgba(255,255,255,.07);"></div>
+          <div style="font-size:11px;color:rgba(255,255,255,.6);margin-bottom:4px;">Mes billets actifs</div>
+          <div style="font-size:32px;font-weight:700;color:#fff;margin-bottom:2px;">3</div>
+          <div style="font-size:12px;color:rgba(255,255,255,.6);">2 utilisés · 1 expiré</div>
+          <div style="display:flex;gap:8px;margin-top:14px;">
+            <div style="flex:1;background:rgba(255,255,255,.15);border-radius:10px;padding:8px;text-align:center;"><div style="font-size:18px;font-weight:700;color:#FFD166;">47€</div><div style="font-size:10px;color:rgba(255,255,255,.6);">Économisés</div></div>
+            <div style="flex:1;background:rgba(255,255,255,.15);border-radius:10px;padding:8px;text-align:center;"><div style="font-size:18px;font-weight:700;color:#fff;">8</div><div style="font-size:10px;color:rgba(255,255,255,.6);">Achats</div></div>
+          </div>
+        </div>
+        <div style="display:flex;gap:6px;margin-bottom:14px;overflow-x:auto;padding-bottom:4px;">
+          <div class="pill" style="background:#7B2FBE;color:#fff;">Tous</div>
+          <div class="pill" style="background:#f0f0f0;color:#555;">Actifs</div>
+          <div class="pill" style="background:#f0f0f0;color:#555;">Utilisés</div>
+          <div class="pill" style="background:#f0f0f0;color:#555;">Archivés</div>
+        </div>
+        <div class="a2 card" style="border:2px solid #7B2FBE;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <div style="width:42px;height:42px;border-radius:12px;background:#F3EAFF;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="22" height="22" fill="#7B2FBE" viewBox="0 0 24 24"><path d="M19.5 3.5L18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2 4.5 3.5 3 2v20l1.5-1.5L6 22l1.5-1.5L9 22l1.5-1.5L12 22l1.5-1.5L15 22l1.5-1.5L18 22l1.5-1.5L21 22V2l-1.5 1.5z"/></svg></div>
+            <div style="flex:1;"><div style="font-size:14px;font-weight:600;color:#18181C;">e-billet</div><div style="font-size:11px;color:#aaa;">8420187914427223</div></div>
+            <div style="padding:4px 8px;background:#E8F5E9;border-radius:8px;"><span style="font-size:11px;font-weight:600;color:#2e7d32;">Actif</span></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid #f5f5f5;">
+            <span style="font-size:12px;color:#aaa;">Valable jusqu'au 30/12/2026</span>
+            <button style="padding:7px 14px;background:#7B2FBE;color:#fff;border:none;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;">Utiliser</button>
+          </div>
+        </div>
+        <div class="a3 card">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:10px;">
+            <div style="width:42px;height:42px;border-radius:12px;background:#E8F5E9;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="20" height="20" fill="#2e7d32" viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg></div>
+            <div style="flex:1;"><div style="font-size:14px;font-weight:600;color:#18181C;">Galeries Lafayette - 75€</div><div style="font-size:11px;color:#aaa;">Pin: 5076</div></div>
+            <div style="padding:4px 8px;background:#E8F5E9;border-radius:8px;"><span style="font-size:11px;font-weight:600;color:#2e7d32;">Actif</span></div>
+          </div>
+          <div style="display:flex;justify-content:space-between;align-items:center;padding-top:10px;border-top:1px solid #f5f5f5;">
+            <span style="font-size:12px;color:#aaa;">Valable jusqu'au 06/11/2026</span>
+            <button style="padding:7px 14px;background:#f0f0f0;color:#18181C;border:none;border-radius:10px;font-size:12px;font-weight:600;cursor:pointer;">Détail</button>
+          </div>
+        </div>
+        <div class="a4 card" style="opacity:.6;">
+          <div style="display:flex;align-items:center;gap:10px;">
+            <div style="width:42px;height:42px;border-radius:12px;background:#f5f5f5;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="20" height="20" fill="#aaa" viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99z"/></svg></div>
+            <div style="flex:1;"><div style="font-size:14px;font-weight:600;color:#aaa;">Hertz - Location voiture</div><div style="font-size:11px;color:#ccc;">Utilisé le 12/03/2026</div></div>
+            <div style="padding:4px 8px;background:#f5f5f5;border-radius:8px;"><span style="font-size:11px;font-weight:600;color:#aaa;">Utilisé</span></div>
+          </div>
+        </div>
+      </div>
+      <div class="bnav">
+        <div class="ni" onclick="go(8)"><svg width="20" height="20" fill="none" stroke="#bbb" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg><span>Accueil</span></div>
+        <div class="ni on"><svg width="20" height="20" fill="#7B2FBE" viewBox="0 0 24 24"><path d="M3 10h18M7 15h1m4 0h1m-7 4h12a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg><span style="color:#7B2FBE;">Wallet</span></div>
+        <div class="ni" onclick="go(10)"><div style="width:44px;height:44px;border-radius:14px;background:#7B2FBE;display:flex;align-items:center;justify-content:center;margin-top:-18px;border:3px solid #F8F8FA;"><svg width="19" height="19" fill="none" stroke="#fff" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg></div><span>Explorer</span></div>
+        <div class="ni" onclick="go(11)"><svg width="20" height="20" fill="none" stroke="#bbb" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg><span>Panier</span></div>
+        <div class="ni" onclick="go(12)"><svg width="20" height="20" fill="none" stroke="#bbb" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg><span>Compte</span></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- S10 : EXPLORER                          -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="screen" id="s10" style="background:#F8F8FA;">
+      <div class="sb" style="background:#fff;"><span class="st">Explorer</span></div>
+      <div class="body" style="padding:14px 16px;">
+        <div class="a1" style="display:flex;align-items:center;gap:8px;background:#fff;border-radius:14px;padding:10px 14px;margin-bottom:14px;border:1.5px solid #f0f0f0;">
+          <svg width="16" height="16" fill="none" stroke="#aaa" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg>
+          <span style="font-size:14px;color:#ccc;">Cinéma, parc, concert…</span>
+        </div>
+        <div class="a2" style="display:flex;gap:8px;margin-bottom:16px;overflow-x:auto;padding-bottom:4px;">
+          <div class="pill" style="background:#7B2FBE;color:#fff;flex-shrink:0;">Tout</div>
+          <div class="pill" style="background:#fff;color:#555;flex-shrink:0;border:1px solid #eee;">Cinéma</div>
+          <div class="pill" style="background:#fff;color:#555;flex-shrink:0;border:1px solid #eee;">Parcs</div>
+          <div class="pill" style="background:#fff;color:#555;flex-shrink:0;border:1px solid #eee;">Restau</div>
+          <div class="pill" style="background:#fff;color:#555;flex-shrink:0;border:1px solid #eee;">Voyages</div>
+        </div>
+        <div class="a3" style="font-size:13px;font-weight:700;color:#18181C;margin-bottom:10px;">Offres boostées</div>
+        <div class="a3" style="display:flex;gap:10px;margin-bottom:16px;">
+          <div style="flex:1;background:#7B2FBE;border-radius:16px;padding:14px;position:relative;overflow:hidden;">
+            <div style="position:absolute;top:-20px;right:-20px;width:70px;height:70px;border-radius:50%;background:rgba(255,255,255,.1);"></div>
+            <div style="font-size:11px;color:rgba(255,255,255,.65);margin-bottom:4px;">Cinéma</div>
+            <div style="font-size:15px;font-weight:700;color:#fff;margin-bottom:8px;">UGC</div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+              <span style="font-size:17px;font-weight:700;color:#FFD166;">7,50€</span>
+              <span style="background:rgba(255,255,255,.2);color:#fff;font-size:10px;font-weight:700;padding:3px 7px;border-radius:8px;">-40%</span>
+            </div>
+          </div>
+          <div style="flex:1;background:#fff;border-radius:16px;padding:14px;border:1px solid #f0f0f0;">
+            <div style="font-size:11px;color:#aaa;margin-bottom:4px;">Parc</div>
+            <div style="font-size:15px;font-weight:700;color:#18181C;margin-bottom:8px;">Disneyland</div>
+            <div style="display:flex;justify-content:space-between;align-items:flex-end;">
+              <span style="font-size:17px;font-weight:700;color:#7B2FBE;">68€</span>
+              <span style="background:#F3EAFF;color:#5B1F9A;font-size:10px;font-weight:700;padding:3px 7px;border-radius:8px;">-25%</span>
+            </div>
+          </div>
+        </div>
+        <div class="a4" style="font-size:13px;font-weight:700;color:#18181C;margin-bottom:10px;">Toutes les offres</div>
+        <div class="a4">
+          <div style="background:#fff;border-radius:16px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:12px;border:1px solid #f5f5f5;">
+            <div style="width:50px;height:50px;border-radius:14px;background:#FFF3E0;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="24" height="24" fill="#e65100" viewBox="0 0 24 24"><path d="M18.92 6.01C18.72 5.42 18.16 5 17.5 5h-11c-.66 0-1.21.42-1.42 1.01L3 12v8c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-1h12v1c0 .55.45 1 1 1h1c.55 0 1-.45 1-1v-8l-2.08-5.99z"/></svg></div>
+            <div style="flex:1;"><div style="font-size:14px;font-weight:600;color:#18181C;">Hertz</div><div style="font-size:11px;color:#aaa;">Location voiture partout</div></div>
+            <div style="text-align:right;"><div style="font-size:14px;font-weight:700;color:#7B2FBE;">-20%</div><div style="font-size:10px;color:#aaa;">dès 45€/j</div></div>
+          </div>
+          <div style="background:#fff;border-radius:16px;padding:12px;margin-bottom:8px;display:flex;align-items:center;gap:12px;border:1px solid #f5f5f5;">
+            <div style="width:50px;height:50px;border-radius:14px;background:#E8F5E9;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="24" height="24" fill="#2e7d32" viewBox="0 0 24 24"><path d="M20 4H4c-1.11 0-2 .89-2 2v12c0 1.11.89 2 2 2h16c1.11 0 2-.89 2-2V6c0-1.11-.89-2-2-2zm0 14H4v-6h16v6zm0-10H4V6h16v2z"/></svg></div>
+            <div style="flex:1;"><div style="font-size:14px;font-weight:600;color:#18181C;">Galeries Lafayette</div><div style="font-size:11px;color:#aaa;">Bon d'achat · mode</div></div>
+            <div style="text-align:right;"><div style="font-size:14px;font-weight:700;color:#7B2FBE;">75€</div><div style="font-size:10px;color:#aaa;">dès 60€</div></div>
+          </div>
+          <div style="background:#fff;border-radius:16px;padding:12px;display:flex;align-items:center;gap:12px;border:1px solid #f5f5f5;">
+            <div style="width:50px;height:50px;border-radius:14px;background:#E3F2FD;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="24" height="24" fill="#1565C0" viewBox="0 0 24 24"><path d="M21 16v-2l-8-5V3.5c0-.83-.67-1.5-1.5-1.5S10 2.67 10 3.5V9l-8 5v2l8-2.5V19l-2 1.5V22l3.5-1 3.5 1v-1.5L13 19v-5.5l8 2.5z"/></svg></div>
+            <div style="flex:1;"><div style="font-size:14px;font-weight:600;color:#18181C;">Air France</div><div style="font-size:11px;color:#aaa;">Voyages · billets avion</div></div>
+            <div style="text-align:right;"><div style="font-size:14px;font-weight:700;color:#7B2FBE;">-15%</div><div style="font-size:10px;color:#aaa;">hors promo</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="bnav">
+        <div class="ni" onclick="go(8)"><svg width="20" height="20" fill="none" stroke="#bbb" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg><span>Accueil</span></div>
+        <div class="ni" onclick="go(9)"><svg width="20" height="20" fill="none" stroke="#bbb" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 10h18M7 15h1m4 0h1m-7 4h12a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg><span>Wallet</span></div>
+        <div class="ni on"><div style="width:44px;height:44px;border-radius:14px;background:#7B2FBE;display:flex;align-items:center;justify-content:center;margin-top:-18px;border:3px solid #F8F8FA;"><svg width="19" height="19" fill="none" stroke="#fff" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg></div><span style="color:#7B2FBE;">Explorer</span></div>
+        <div class="ni" onclick="go(11)"><svg width="20" height="20" fill="none" stroke="#bbb" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg><span>Panier</span></div>
+        <div class="ni" onclick="go(12)"><svg width="20" height="20" fill="none" stroke="#bbb" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg><span>Compte</span></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- S11 : PANIER                            -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="screen" id="s11" style="background:#F8F8FA;">
+      <div class="sb" style="background:#fff;"><span class="st">Mon panier</span><span style="font-size:12px;color:#aaa;">2 articles</span></div>
+      <div class="body" style="padding:14px 16px;">
+        <div class="a1 card" style="margin-bottom:10px;">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+            <div style="width:44px;height:44px;border-radius:12px;background:#F3EAFF;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="22" height="22" fill="#7B2FBE" viewBox="0 0 24 24"><path d="M19.5 3.5L18 2l-1.5 1.5L15 2l-1.5 1.5L12 2l-1.5 1.5L9 2 7.5 3.5 6 2 4.5 3.5 3 2v20l1.5-1.5L6 22l1.5-1.5L9 22l1.5-1.5L12 22l1.5-1.5L15 22l1.5-1.5L18 22l1.5-1.5L21 22V2l-1.5 1.5z"/></svg></div>
+            <div style="flex:1;"><div style="font-size:14px;font-weight:600;color:#18181C;">Pathé — e-billet</div><div style="font-size:11px;color:#aaa;">Valable 3 mois</div></div>
+            <div style="color:#E53935;cursor:pointer;"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:28px;height:28px;border-radius:8px;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#18181C;cursor:pointer;">−</div>
+              <span style="font-size:15px;font-weight:700;color:#18181C;">2</span>
+              <div style="width:28px;height:28px;border-radius:8px;background:#7B2FBE;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;cursor:pointer;">+</div>
+            </div>
+            <div style="text-align:right;"><span style="font-size:16px;font-weight:700;color:#7B2FBE;">17,00€</span><span style="font-size:11px;color:#aaa;text-decoration:line-through;margin-left:5px;">25€</span></div>
+          </div>
+        </div>
+        <div class="a2 card">
+          <div style="display:flex;align-items:center;gap:10px;margin-bottom:12px;">
+            <div style="width:44px;height:44px;border-radius:12px;background:#E8F5E9;display:flex;align-items:center;justify-content:center;flex-shrink:0;"><svg width="22" height="22" fill="#2e7d32" viewBox="0 0 24 24"><path d="M12 2C8.13 2 5 5.13 5 9c0 5.25 7 13 7 13s7-7.75 7-13c0-3.87-3.13-7-7-7zm0 9.5c-1.38 0-2.5-1.12-2.5-2.5s1.12-2.5 2.5-2.5 2.5 1.12 2.5 2.5-1.12 2.5-2.5 2.5z"/></svg></div>
+            <div style="flex:1;"><div style="font-size:14px;font-weight:600;color:#18181C;">Disneyland - 1 jour</div><div style="font-size:11px;color:#aaa;">Adulte saison haute</div></div>
+            <div style="color:#E53935;cursor:pointer;"><svg width="16" height="16" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16"/></svg></div>
+          </div>
+          <div style="display:flex;align-items:center;justify-content:space-between;">
+            <div style="display:flex;align-items:center;gap:10px;">
+              <div style="width:28px;height:28px;border-radius:8px;background:#f0f0f0;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#18181C;cursor:pointer;">−</div>
+              <span style="font-size:15px;font-weight:700;color:#18181C;">1</span>
+              <div style="width:28px;height:28px;border-radius:8px;background:#7B2FBE;display:flex;align-items:center;justify-content:center;font-size:16px;font-weight:700;color:#fff;cursor:pointer;">+</div>
+            </div>
+            <div style="text-align:right;"><span style="font-size:16px;font-weight:700;color:#7B2FBE;">68,00€</span><span style="font-size:11px;color:#aaa;text-decoration:line-through;margin-left:5px;">91€</span></div>
+          </div>
+        </div>
+        <div class="a3" style="background:#F3EAFF;border-radius:16px;padding:14px;margin-top:4px;">
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:13px;color:#5B1F9A;">Sous-total</span><span style="font-size:13px;font-weight:600;color:#5B1F9A;">85,00€</span></div>
+          <div style="display:flex;justify-content:space-between;margin-bottom:6px;"><span style="font-size:13px;color:#5B1F9A;">Économies CSE</span><span style="font-size:13px;font-weight:600;color:#2e7d32;">-31,00€</span></div>
+          <div style="height:1px;background:rgba(123,47,190,.15);margin:8px 0;"></div>
+          <div style="display:flex;justify-content:space-between;"><span style="font-size:15px;font-weight:700;color:#3C1080;">Total</span><span style="font-size:18px;font-weight:700;color:#7B2FBE;">85,00€</span></div>
+        </div>
+        <button class="ph-btn ph-primary a4" style="margin-top:14px;">Payer maintenant</button>
+        <button class="ph-btn ph-secondary a5" style="margin-top:8px;">Continuer mes achats</button>
+      </div>
+      <div class="bnav">
+        <div class="ni" onclick="go(8)"><svg width="20" height="20" fill="none" stroke="#bbb" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg><span>Accueil</span></div>
+        <div class="ni" onclick="go(9)"><svg width="20" height="20" fill="none" stroke="#bbb" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 10h18M7 15h1m4 0h1m-7 4h12a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg><span>Wallet</span></div>
+        <div class="ni" onclick="go(10)"><div style="width:44px;height:44px;border-radius:14px;background:#7B2FBE;display:flex;align-items:center;justify-content:center;margin-top:-18px;border:3px solid #F8F8FA;"><svg width="19" height="19" fill="none" stroke="#fff" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg></div><span>Explorer</span></div>
+        <div class="ni on"><svg width="20" height="20" fill="#7B2FBE" viewBox="0 0 24 24"><path d="M17.21 9l-4.38-6.56c-.19-.28-.51-.42-.83-.42-.32 0-.64.14-.83.43L6.79 9H2c-.55 0-1 .45-1 1 0 .09.01.18.04.27l2.54 9.27c.23.84 1 1.46 1.92 1.46h13c.92 0 1.69-.62 1.93-1.46l2.54-9.27L23 10c0-.55-.45-1-1-1h-4.79zM9 9l3-4.4L15 9H9zm3 8c-1.1 0-2-.9-2-2s.9-2 2-2 2 .9 2 2-.9 2-2 2z"/></svg><span style="color:#7B2FBE;">Panier</span></div>
+        <div class="ni" onclick="go(12)"><svg width="20" height="20" fill="none" stroke="#bbb" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg><span>Compte</span></div>
+      </div>
+    </div>
+
+    <!-- ═══════════════════════════════════════ -->
+    <!-- S12 : COMPTE                            -->
+    <!-- ═══════════════════════════════════════ -->
+    <div class="screen" id="s12" style="background:#F8F8FA;">
+      <div class="sb" style="background:#7B2FBE;"><span class="st" style="color:#fff;">Mon compte</span></div>
+      <div class="body">
+        <div style="background:#7B2FBE;padding:20px 18px 44px;position:relative;overflow:hidden;flex-shrink:0;">
+          <div style="position:absolute;top:-40px;right:-40px;width:140px;height:140px;border-radius:50%;background:rgba(255,255,255,.07);"></div>
+          <div style="display:flex;align-items:center;gap:14px;">
+            <div class="asc" style="width:60px;height:60px;border-radius:20px;background:rgba(255,255,255,.2);display:flex;align-items:center;justify-content:center;font-size:22px;font-weight:800;color:#fff;flex-shrink:0;">AM</div>
+            <div>
+              <div style="font-size:18px;font-weight:700;color:#fff;">Alice Martin</div>
+              <div style="font-size:12px;color:rgba(255,255,255,.65);">alicemartin@acse.fr</div>
+              <div style="display:inline-flex;margin-top:5px;padding:3px 9px;background:rgba(255,255,255,.2);border-radius:12px;font-size:11px;color:#fff;font-weight:600;">EMP-2024-047</div>
+            </div>
+          </div>
+        </div>
+        <div style="padding:14px 16px;margin-top:-24px;">
+          <div class="a1" style="background:#fff;border-radius:20px;padding:14px;margin-bottom:12px;">
+            <div style="font-size:11px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.07em;margin-bottom:10px;">Mon activité</div>
+            <div style="display:flex;gap:8px;">
+              <div style="flex:1;text-align:center;padding:10px;background:#F3EAFF;border-radius:14px;"><div style="font-size:22px;font-weight:700;color:#7B2FBE;">8</div><div style="font-size:11px;color:#9B4FDE;">Achats</div></div>
+              <div style="flex:1;text-align:center;padding:10px;background:#F3EAFF;border-radius:14px;"><div style="font-size:22px;font-weight:700;color:#7B2FBE;">47€</div><div style="font-size:11px;color:#9B4FDE;">Économisés</div></div>
+              <div style="flex:1;text-align:center;padding:10px;background:#F3EAFF;border-radius:14px;"><div style="font-size:22px;font-weight:700;color:#7B2FBE;">3</div><div style="font-size:11px;color:#9B4FDE;">Actifs</div></div>
+            </div>
+          </div>
+          <div class="a2" style="background:#fff;border-radius:20px;overflow:hidden;margin-bottom:12px;">
+            <div style="font-size:11px;font-weight:700;color:#aaa;text-transform:uppercase;letter-spacing:.07em;padding:14px 14px 8px;">Paramètres</div>
+            <div style="padding:0 6px 6px;">
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 10px;border-radius:12px;cursor:pointer;" onmouseover="this.style.background='#f8f8fa'" onmouseout="this.style.background='transparent'">
+                <div style="display:flex;align-items:center;gap:10px;"><div style="width:34px;height:34px;border-radius:10px;background:#F3EAFF;display:flex;align-items:center;justify-content:center;"><svg width="16" height="16" fill="none" stroke="#7B2FBE" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"/></svg></div><span style="font-size:14px;color:#18181C;">Mon profil</span></div>
+                <svg width="16" height="16" fill="none" stroke="#ccc" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 10px;border-radius:12px;cursor:pointer;" onmouseover="this.style.background='#f8f8fa'" onmouseout="this.style.background='transparent'">
+                <div style="display:flex;align-items:center;gap:10px;"><div style="width:34px;height:34px;border-radius:10px;background:#FFF3E0;display:flex;align-items:center;justify-content:center;"><svg width="16" height="16" fill="none" stroke="#e65100" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9"/></svg></div><span style="font-size:14px;color:#18181C;">Notifications</span></div>
+                <div style="display:flex;align-items:center;gap:6px;"><div style="width:36px;height:20px;border-radius:10px;background:#7B2FBE;position:relative;"><div style="width:16px;height:16px;border-radius:50%;background:#fff;position:absolute;right:2px;top:2px;"></div></div><svg width="16" height="16" fill="none" stroke="#ccc" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg></div>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 10px;border-radius:12px;cursor:pointer;" onmouseover="this.style.background='#f8f8fa'" onmouseout="this.style.background='transparent'">
+                <div style="display:flex;align-items:center;gap:10px;"><div style="width:34px;height:34px;border-radius:10px;background:#E8F5E9;display:flex;align-items:center;justify-content:center;"><svg width="16" height="16" fill="none" stroke="#2e7d32" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z"/></svg></div><span style="font-size:14px;color:#18181C;">Sécurité</span></div>
+                <svg width="16" height="16" fill="none" stroke="#ccc" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+              </div>
+              <div style="display:flex;align-items:center;justify-content:space-between;padding:11px 10px;border-radius:12px;cursor:pointer;" onmouseover="this.style.background='#f8f8fa'" onmouseout="this.style.background='transparent'">
+                <div style="display:flex;align-items:center;gap:10px;"><div style="width:34px;height:34px;border-radius:10px;background:#FEEBEE;display:flex;align-items:center;justify-content:center;"><svg width="16" height="16" fill="none" stroke="#c62828" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.5" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg></div><span style="font-size:14px;color:#c62828;">Déconnexion</span></div>
+                <svg width="16" height="16" fill="none" stroke="#ccc" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5l7 7-7 7"/></svg>
+              </div>
+            </div>
+          </div>
+          <div class="a3" style="text-align:center;padding-bottom:8px;"><div style="font-size:11px;color:#ccc;">LTBillet v1.0</div></div>
+        </div>
+      </div>
+      <div class="bnav">
+        <div class="ni" onclick="go(8)"><svg width="20" height="20" fill="none" stroke="#bbb" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 12l2-2m0 0l7-7 7 7M5 10v10a1 1 0 001 1h3m10-11l2 2m-2-2v10a1 1 0 01-1 1h-3m-6 0a1 1 0 001-1v-4a1 1 0 011-1h2a1 1 0 011 1v4a1 1 0 001 1m-6 0h6"/></svg><span>Accueil</span></div>
+        <div class="ni" onclick="go(9)"><svg width="20" height="20" fill="none" stroke="#bbb" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M3 10h18M7 15h1m4 0h1m-7 4h12a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v10a2 2 0 002 2z"/></svg><span>Wallet</span></div>
+        <div class="ni" onclick="go(10)"><div style="width:44px;height:44px;border-radius:14px;background:#7B2FBE;display:flex;align-items:center;justify-content:center;margin-top:-18px;border:3px solid #F8F8FA;"><svg width="19" height="19" fill="none" stroke="#fff" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path stroke-linecap="round" d="M20 20l-3.5-3.5"/></svg></div><span>Explorer</span></div>
+        <div class="ni" onclick="go(11)"><svg width="20" height="20" fill="none" stroke="#bbb" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M16 11V7a4 4 0 00-8 0v4M5 9h14l1 12H4L5 9z"/></svg><span>Panier</span></div>
+        <div class="ni on"><svg width="20" height="20" fill="#7B2FBE" viewBox="0 0 24 24"><path d="M12 12c2.21 0 4-1.79 4-4s-1.79-4-4-4-4 1.79-4 4 1.79 4 4 4zm0 2c-2.67 0-8 1.34-8 4v2h16v-2c0-2.66-5.33-4-8-4z"/></svg><span style="color:#7B2FBE;">Compte</span></div>
+      </div>
+    </div>
+
+  </div><!-- /phone -->
+
+  <!-- NAVIGATION BUTTONS -->
+  <div class="nav-row">
+    <button class="nbtn" onclick="prev()">Préc.</button>
+    <button class="nbtn p" onclick="next()">Suiv.</button>
+  </div>
+<!--  <div style="margin-top:10px;font-size:11px;color:rgba(255,255,255,.2);text-align:center;font-family:monospace;">Flèches clavier ← → • Clic points • Boutons internes</div>-->
+
+</div><!-- /app -->
+
+<script>
+const LABELS=[
+  '01/13 — Splash','02/13 — Onboarding 1','03/13 — Onboarding 2','04/13 — Onboarding 3',
+  '05/13 — Inscription','06/13 — Connexion','07/13 — Mot de passe oublié','08/13 — Vérification OTP',
+  '09/13 — Accueil','10/13 — Portefeuille','11/13 — Explorer','12/13 — Panier','13/13 — Compte'
+];
+let cur=0;
+function go(i){
+  if(i===cur||i<0||i>12)return;
+  const old=document.getElementById('s'+cur);
+  old.classList.remove('active');
+  old.classList.add('out');
+  setTimeout(()=>old.classList.remove('out'),400);
+  cur=i;
+  document.getElementById('s'+cur).classList.add('active');
+  document.querySelectorAll('.d').forEach((d,j)=>d.classList.toggle('on',j===cur));
+  document.getElementById('scounter').textContent=LABELS[cur];
+}
+function next(){go(cur+1);}
+function prev(){go(cur-1);}
+document.addEventListener('keydown',e=>{
+  if(e.key==='ArrowRight')next();
+  if(e.key==='ArrowLeft')prev();
+});
+</script>
+</body>
+</html>
